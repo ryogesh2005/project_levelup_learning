@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>LevelUp Learning - RPG</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      margin: 0;
+      text-align: center;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 20px;
+      margin: 20px auto;
+      width: 400px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #000;
+    }
+
+    input {
+      width: 90%;
+      padding: 8px;
+      margin: 5px;
+      border-radius: 5px;
+      border: none;
+    }
+
+    button {
+      padding: 8px 15px;
+      margin-top: 10px;
+      background: #22c55e;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      color: white;
+    }
+
+    button.locked {
+      background: gray;
+      cursor: not-allowed;
+    }
+
+    .xp-container {
+      width: 100%;
+      background: #334155;
+      height: 20px;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+
+    .xp-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(to right, #22c55e, #3b82f6);
+      border-radius: 10px;
+      transition: width 0.5s;
+    }
+
+    .badge {
+      background: gold;
+      color: black;
+      padding: 5px;
+      margin: 5px;
+      display: inline-block;
+      border-radius: 5px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>🎮 LevelUp Learning</h1>
+
+  <!-- LOGIN SECTION -->
+  <div class="card" id="loginSection">
+    <h2>Login</h2>
+    <input placeholder="Enter Name" id="username">
+    <button onclick="login()">Start Learning</button>
+  </div>
+
+  <!-- DASHBOARD SECTION -->
+  <div class="card hidden" id="dashboard">
+    <h2 id="welcome"></h2>
+
+    <h3>Level: <span id="level">1</span></h3>
+    <h3>XP: <span id="xp">0</span></h3>
+
+    <div class="xp-container">
+      <div class="xp-bar" id="xpBar"></div>
+    </div>
+
+    <h3>📚 Modules</h3>
+    <div id="modules"></div>
+
+    <h3>🏅 Badges</h3>
+    <div id="badges"></div>
+
+    <h3>🤖 AI Recommendation</h3>
+    <p id="recommendation">Complete modules to unlock smart suggestions.</p>
+  </div>
+
+</div>
+
+<script>
+
+let totalXP = 0;
+let level = 1;
+let badges = [];
+
+const modules = [
+  { id: 1, title: "HTML Basics", xp: 50, unlock: 1 },
+  { id: 2, title: "CSS Styling", xp: 50, unlock: 1 },
+  { id: 3, title: "JavaScript Core", xp: 100, unlock: 2 },
+  { id: 4, title: "Backend with Node", xp: 150, unlock: 3 }
+];
+
+function calculateLevel(xp) {
+  return Math.floor(0.1 * Math.sqrt(xp)) + 1;
+}
+
+function login() {
+  const name = document.getElementById("username").value;
+  if (!name) return alert("Enter your name!");
+
+  document.getElementById("loginSection").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+
+  document.getElementById("welcome").innerText = "Welcome, " + name + "!";
+  renderModules();
+}
+
+function updateUI() {
+  document.getElementById("xp").innerText = totalXP;
+  document.getElementById("level").innerText = level;
+
+  const progress = totalXP % 100;
+  document.getElementById("xpBar").style.width = progress + "%";
+
+  // Badge Unlock Logic
+  if (totalXP >= 100 && !badges.includes("Beginner")) {
+    badges.push("Beginner");
+  }
+  if (totalXP >= 300 && !badges.includes("XP Hunter")) {
+    badges.push("XP Hunter");
+  }
+  if (level >= 5 && !badges.includes("Level Master")) {
+    badges.push("Level Master");
+  }
+
+  renderBadges();
+  updateRecommendation();
+}
+
+function renderModules() {
+  const container = document.getElementById("modules");
+  container.innerHTML = "";
+
+  modules.forEach(module => {
+    const btn = document.createElement("button");
+
+    btn.innerText = module.title + " (+ " + module.xp + " XP)";
+
+    if (level < module.unlock) {
+      btn.classList.add("locked");
+      btn.innerText += " 🔒";
+      btn.disabled = true;
+    } else {
+      btn.onclick = () => completeModule(module);
+    }
+
+    container.appendChild(btn);
+    container.appendChild(document.createElement("br"));
+  });
+}
+
+function completeModule(module) {
+  totalXP += module.xp;
+  level = calculateLevel(totalXP);
+
+  updateUI();
+  renderModules();
+}
+
+function renderBadges() {
+  const badgeDiv = document.getElementById("badges");
+  badgeDiv.innerHTML = "";
+
+  badges.forEach(b => {
+    const span = document.createElement("span");
+    span.className = "badge";
+    span.innerText = b;
+    badgeDiv.appendChild(span);
+  });
+}
+
+function updateRecommendation() {
+  let recommendation = "";
+
+  if (level === 1) {
+    recommendation = "🤖 AI Suggestion: Focus on HTML & CSS basics.";
+  } else if (level === 2) {
+    recommendation = "🤖 AI Suggestion: Start JavaScript to unlock more power.";
+  } else if (level >= 3) {
+    recommendation = "🤖 AI Suggestion: You're ready for Backend Development!";
+  }
+
+  document.getElementById("recommendation").innerText = recommendation;
+}
+
+</script>
+
+</body>
+</html>
